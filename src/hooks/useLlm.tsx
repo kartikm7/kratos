@@ -70,7 +70,8 @@ export const useLlm = (): UseLLM => {
     },
   });
   const systemPrompt = SystemPrompts[chatMode];
-  if (chatMode === "build") tools = { subAgentTool, ...tools, ...mcpTools } as ToolSet;
+  if (chatMode === "build") tools = { subAgentTool, ...tools } as ToolSet;
+  tools = { ...tools, ...mcpTools } as ToolSet // adding mcp tools by default
 
   // no model selected yet -> keep the app usable, error only when a message is sent
   const transport = useMemo(

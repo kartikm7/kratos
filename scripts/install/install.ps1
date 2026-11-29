@@ -4,7 +4,7 @@ $arch = switch ($architecture) {
     "X86"  { "x86" }
     "Arm"  { "arm64" } # just for simplicity sakes
     "Arm64" { "arm64" }
-    Default { "unknown" }
+    Default { "x64" }
 }
 $path = $env:APPDATA + "\kratos"
 $binary = "kratos-windows-"+$arch+".exe"

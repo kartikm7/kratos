@@ -94,7 +94,11 @@ type Effort =
 type Preferences = {
   selectedModel?: Model,
   effort?: Effort,
-  theme?: string
+  theme?: string,
+  version?: {
+    lastCheckVersion?: string
+    lastCheckedTime?: number
+  }
 }
 
 type StdioMcpServer = {
@@ -117,6 +121,25 @@ type McpServersList = {
   [key: string]: McpServerConfig;
 };
 
+type GitHubRelease = {
+  url: string;
+  assets_url: string;
+  upload_url: string;
+  html_url: string;
+  id: number;
+  node_id: string;
+  tag_name: string;
+  target_commitish: string;
+  name: string;
+  draft: boolean;
+  immutable: boolean;
+  prerelease: boolean;
+  tarball_url: string;
+  zipball_url: string;
+  body: string;
+  mentions_count: number;
+}
+
 export {
   type Model,
   type ProviderDetails,
@@ -132,5 +155,6 @@ export {
   type StdioMcpServer,
   type RemoteMcpServer,
   type McpServerConfig,
-  type McpServersList
+  type McpServersList,
+  type GitHubRelease
 };

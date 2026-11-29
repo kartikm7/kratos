@@ -18,6 +18,7 @@ import { SlashRename } from "../Slash/Rename/SlashRename";
 import { SlashEffort } from "../Slash/Effort/SlashEffort";
 import { SlashTheme } from "../Slash/Theme/SlashTheme";
 import { HelpDialog } from "../Help/HelpDialog";
+import { useUpdate } from "../../hooks/useUpdate";
 
 interface CustomInputProps extends TextareaProps {
   loading?: boolean;
@@ -43,6 +44,7 @@ export const Input = ({
   const setChatId = useSetAtom(chatIdAtom);
   const { setMessages } = useChatContext();
   const { fetchAndSetModelsList } = useRefreshModelsJson();
+  const { checkUpdate, update } = useUpdate()
 
   useEffect(() => {
     if (ref.current?.plainText.trim().startsWith("/")) {
@@ -137,6 +139,11 @@ export const Input = ({
         break;
       case "/help":
         HelpDialog(dialog);
+        break;
+      case "/update":
+        checkUpdate(true).then(isAvailable => {
+          isAvailable && update()
+        })
         break;
       default:
         break;

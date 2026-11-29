@@ -3,6 +3,7 @@ import { useAtomValue } from "jotai";
 import { chatModeAtom, preferencesAtom, themeAtom } from "../../state/atoms";
 import { AccentText } from "../../ui/AccentText";
 import { capitalise } from "../../utils/string";
+import { useState } from "react";
 
 interface DynamicInfoBarProps extends BoxProps {
   loading: boolean;
@@ -15,6 +16,7 @@ export const DynamicInfoBar = ({
   const { selectedModel, effort } = useAtomValue(preferencesAtom);
   const theme = useAtomValue(themeAtom);
   const chatMode = useAtomValue(chatModeAtom);
+  const [checkUpdate, setCheckUpdate] = useState(false)
   const modeColor = (() => {
     switch (chatMode) {
       case "build":
@@ -59,6 +61,7 @@ export const DynamicInfoBar = ({
         )}
       </box>
       <box alignItems="center" flexDirection="row">
+        { }
         <text fg="grey">f1 help</text>
         <AccentText opacity={selectedModel ? 1 : 0.5}>
           {selectedModel?.id ? ` · ${selectedModel?.id} ${!!effort ? `· ${effortIndicator[effort]} ${effort}` : ""}` : " · No model selected (Run /connect, then /model)"}

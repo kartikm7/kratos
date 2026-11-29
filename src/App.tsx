@@ -27,6 +27,7 @@ import { ClipboardTarget } from "@opentui/core";
 import { HelpShortcut } from "./components/Help/HelpShortcut";
 import { useMCP } from "./hooks/useMCP";
 import { AppDialogs } from "./ui/Dialog";
+import { useUpdate } from "./hooks/useUpdate";
 
 export default function App() {
   const setConnectedProvidersList = useSetAtom(connectedProvidersAtom);
@@ -37,6 +38,7 @@ export default function App() {
   const { fetchAndSetModelsList } = useRefreshModelsJson();
   const { toast } = useToast();
   const { loadTools } = useMCP()
+  const { checkUpdate } = useUpdate()
   const renderer = useRenderer();
 
   useSelectionHandler((selection) => {
@@ -60,6 +62,7 @@ export default function App() {
   useEffect(() => {
     loadTools();
     fetchAndSetModelsList();
+    checkUpdate();
     const connectedProviders = readAuth();
     const { selectedModel } = readPreferences();
     setPreferences(pre => {

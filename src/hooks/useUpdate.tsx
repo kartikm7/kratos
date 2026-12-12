@@ -1,5 +1,5 @@
-import { useAtom } from "jotai"
-import { preferencesAtom } from "../state/atoms"
+import { useAtom, useSetAtom } from "jotai"
+import { preferencesAtom, updateStatusAtom } from "../state/atoms"
 import axios from "axios"
 import type { GitHubRelease } from "../state/types"
 import { BUILD_COMMAND, TAG_NAME } from "../utils/constants"
@@ -11,6 +11,7 @@ import { updatePreferences } from "../utils/preferences"
 
 export const useUpdate = () => {
   const [preferences, setPreferences] = useAtom(preferencesAtom)
+  const setUpdateStatus = useSetAtom(updateStatusAtom)
   const interval = 24 * 60 * 60 * 1000 // 24 hours in ms
   const repo = "https://api.github.com/repos/kartikm7/kratos/releases/latest"
   const { toast } = useToast()
@@ -32,7 +33,7 @@ export const useUpdate = () => {
         return false
       }
       if (tag_name !== TAG_NAME) {
-        toast.info("New version available! run /update")
+        setUpdateStatus("available")
       }
       versionInfo.lastCheckedVersion = tag_name
     } catch (e) {
@@ -54,11 +55,14 @@ export const useUpdate = () => {
     try {
       const isWindows = UserOS.toLowerCase().includes("windows");
       const command = isWindows ? BUILD_COMMAND.windows : BUILD_COMMAND.unix
-      toast.info("Updating, this may take a few minutes")
+      setUpdateStatus("updating")
       await execute(command)
+      setUpdateStatus("idle")
       toast.success("Update has completed successfully!")
     } catch (e) {
+      setUpdateStatus("idle")
       console.error(e)
+      toast.error("Update failed, dawg! Check the logs for more info")
       return false
     }
     return true

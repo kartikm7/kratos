@@ -31,6 +31,8 @@ export const collapseAtom = atom<boolean>(true);
 export const chatModeAtom = atom<ChatModes>("build"); // court mode will be fun as fuck
 
 export const toastAtom = atom<Toast>(null);
+export type UpdateStatus = "idle" | "available" | "updating";
+export const updateStatusAtom = atom<UpdateStatus>("idle");
 
 // current chat id
 export const chatIdAtom = atom<number | undefined>();

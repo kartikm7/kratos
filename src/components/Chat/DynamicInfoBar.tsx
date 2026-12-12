@@ -1,9 +1,8 @@
 import type { BoxProps } from "@opentui/react";
 import { useAtomValue } from "jotai";
-import { chatModeAtom, preferencesAtom, themeAtom } from "../../state/atoms";
+import { chatModeAtom, preferencesAtom, themeAtom, updateStatusAtom } from "../../state/atoms";
 import { AccentText } from "../../ui/AccentText";
 import { capitalise } from "../../utils/string";
-import { useState } from "react";
 
 interface DynamicInfoBarProps extends BoxProps {
   loading: boolean;
@@ -16,7 +15,7 @@ export const DynamicInfoBar = ({
   const { selectedModel, effort } = useAtomValue(preferencesAtom);
   const theme = useAtomValue(themeAtom);
   const chatMode = useAtomValue(chatModeAtom);
-  const [checkUpdate, setCheckUpdate] = useState(false)
+  const updateStatus = useAtomValue(updateStatusAtom);
   const modeColor = (() => {
     switch (chatMode) {
       case "build":
@@ -51,13 +50,20 @@ export const DynamicInfoBar = ({
     >
       <box alignItems="center" flexDirection="row">
         <text bg={modeColor} content={" " + capitalise(chatMode) + " "} />
-        {loading && (
-          <>
-            {/* <spinner name="growHorizontal" color={modeColor} /> */}
-            <text marginLeft={1} fg="grey">
-              Streaming... (esc to cancel)
-            </text>
-          </>
+        {updateStatus === "updating" && (
+          <text marginLeft={1} fg="grey">
+            Updating... this may take a few minutes
+          </text>
+        )}
+        {updateStatus !== "updating" && loading && (
+          <text marginLeft={1} fg="grey">
+            Streaming... (esc to cancel)
+          </text>
+        )}
+        {updateStatus !== "updating" && !loading && updateStatus === "available" && (
+          <text marginLeft={1} fg="grey">
+            New version available! run /update
+          </text>
         )}
       </box>
       <box alignItems="center" flexDirection="row">

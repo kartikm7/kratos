@@ -1,7 +1,7 @@
 import { AppDirectory } from "./os";
 import path from "path";
 
-export const TAG_NAME = "v1.0.0-a.9";
+export const TAG_NAME = "v1.0.0-a.10";
 export const BUILD_COMMAND = {
   unix: "curl -sS https://raw.githubusercontent.com/kartikm7/kratos/refs/heads/main/scripts/install/install.sh | bash",
   windows:

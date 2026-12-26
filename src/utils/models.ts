@@ -46,7 +46,6 @@ async function getLocalModels(connectedProviders: ConnectedProvidersList = {}) {
   const auth = connectedProviders[LOCAL_PROVIDER] as LocalConnectedProvider; // only one endpoint at this point (users using multiple got to be lesser)
   if (!auth) throw new Error("No Local Provider Found");
   const url = urlJoin(auth.baseUrl, GET_LOCAL_MODEL_ENDPOINT);
-  console.log(url);
   const headers = auth.key?.trim()
     ? { Authorization: `Bearer ${auth.key.trim()}` }
     : undefined;

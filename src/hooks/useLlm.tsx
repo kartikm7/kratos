@@ -1,5 +1,10 @@
 import { useAtom, useAtomValue } from "jotai";
-import { chatModeAtom, llmAtom, mcpToolsAtom, preferencesAtom } from "../state/atoms";
+import {
+  chatModeAtom,
+  llmAtom,
+  mcpToolsAtom,
+  preferencesAtom,
+} from "../state/atoms";
 import {
   DirectChatTransport,
   readUIMessageStream,
@@ -12,7 +17,6 @@ import {
 } from "ai";
 import { SubAgentPrompt, SystemPrompts } from "../utils/prompts";
 import { DEFAULT_AGENT_STEP_COUNT } from "../utils/constants";
-import { DevToolsTelemetry } from "@ai-sdk/devtools";
 import { getModeSpecificTools } from "../utils/tools/tools";
 import { useChat, type UseChatHelpers } from "@ai-sdk/react";
 import { useDb } from "./useDb";
@@ -28,7 +32,7 @@ export const useLlm = (): UseLLM => {
   let tools = getModeSpecificTools(chatMode);
   const { selectedModel, effort } = useAtomValue(preferencesAtom);
   const subModel = selectedModel;
-  const mcpTools = useAtomValue(mcpToolsAtom)
+  const mcpTools = useAtomValue(mcpToolsAtom);
 
   const subAgent = new ToolLoopAgent({
     model: llm(subModel?.id),
@@ -40,11 +44,15 @@ export const useLlm = (): UseLLM => {
   const subAgentTool = tool({
     title: "SubAgent",
     inputSchema: z.object({
-      phase: z.enum(["memories", "codebase", "build"])
+      phase: z
+        .enum(["memories", "codebase", "build"])
         .describe("The current phase of execution"),
-      task: z.string()
+      task: z
+        .string()
         .describe("The specific task to complete within the phase"),
-      priorContext: z.string().optional()
+      priorContext: z
+        .string()
+        .optional()
         .describe("Results from previous phases (if any)"),
     }),
     execute: async function* ({ task, phase, priorContext }, { abortSignal }) {
@@ -71,28 +79,27 @@ export const useLlm = (): UseLLM => {
   });
   const systemPrompt = SystemPrompts[chatMode];
   if (chatMode === "build") tools = { subAgentTool, ...tools } as ToolSet;
-  tools = { ...tools, ...mcpTools } as ToolSet // adding mcp tools by default
+  tools = { ...tools, ...mcpTools } as ToolSet; // adding mcp tools by default
 
   // no model selected yet -> keep the app usable, error only when a message is sent
   const transport = useMemo(
     () =>
       llm
         ? new DirectChatTransport({
-          agent: new ToolLoopAgent({
-            model: llm(selectedModel?.id),
-            reasoning: effort || "provider-default",
-            instructions: systemPrompt,
-            tools: tools as ToolSet, // this shit is needed, but fuck it
-            stopWhen: [stepCountIs(DEFAULT_AGENT_STEP_COUNT)], // TODO: Should have no limit mode, so that there aren't pauses
-            telemetry: { integrations: [DevToolsTelemetry()] },
-          }),
-        })
+            agent: new ToolLoopAgent({
+              model: llm(selectedModel?.id),
+              reasoning: effort || "provider-default",
+              instructions: systemPrompt,
+              tools: tools as ToolSet, // this shit is needed, but fuck it
+              stopWhen: [stepCountIs(DEFAULT_AGENT_STEP_COUNT)], // TODO: Should have no limit mode, so that there aren't pauses
+            }),
+          })
         : {
-          sendMessages: async () => {
-            throw new Error("No model selected (use /model)");
+            sendMessages: async () => {
+              throw new Error("No model selected (use /model)");
+            },
+            reconnectToStream: async () => null,
           },
-          reconnectToStream: async () => null,
-        },
     [llm, chatMode, selectedModel, mcpTools],
   );
   const res = useChat({

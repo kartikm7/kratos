@@ -1,11 +1,12 @@
 import { AppDirectory } from "./os";
 import path from "path";
 
-export const TAG_NAME = "v1.0.0-a.7"
+export const TAG_NAME = "v1.0.0-a.9";
 export const BUILD_COMMAND = {
   unix: "curl -sS https://raw.githubusercontent.com/kartikm7/kratos/refs/heads/main/scripts/install/install.sh | bash",
-  windows: "irm https://raw.githubusercontent.com/kartikm7/kratos/refs/heads/main/scripts/install/install.ps1 | iex"
-}
+  windows:
+    "irm https://raw.githubusercontent.com/kartikm7/kratos/refs/heads/main/scripts/install/install.ps1 | iex",
+};
 export const MAX_TOOLS_TOKEN = 10000;
 export const DEFAULT_AGENT_STEP_COUNT = 100; // this should be sufficient I believe, can always increase this
 export const LOCAL_PROVIDER = "local"; // stupid but intuitive
@@ -13,7 +14,7 @@ export const GET_LOCAL_MODEL_ENDPOINT = "models";
 export const CHAT_MODES = ["build", "discuss", "court"];
 export type ChatModes = "build" | "discuss" | "court";
 export const MAX_TOAST_TEXT_LENGTH = 40;
-export const STEPS_TO_RENAME_AT = [2, 10, 50, 100]
+export const STEPS_TO_RENAME_AT = [2, 10, 50, 100];
 
 // Some common paths
 export const MemoriesPath = path.join(AppDirectory, "Memories");

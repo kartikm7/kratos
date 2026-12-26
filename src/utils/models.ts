@@ -46,7 +46,12 @@ async function getLocalModels(connectedProviders: ConnectedProvidersList = {}) {
   const auth = connectedProviders[LOCAL_PROVIDER] as LocalConnectedProvider; // only one endpoint at this point (users using multiple got to be lesser)
   if (!auth) throw new Error("No Local Provider Found");
   const url = urlJoin(auth.baseUrl, GET_LOCAL_MODEL_ENDPOINT);
-  const response = await axios.get(url);
+  console.log(url);
+  const headers = auth.key?.trim()
+    ? { Authorization: `Bearer ${auth.key.trim()}` }
+    : undefined;
+  const response = await axios.get(url, { headers });
+
   // there is a bunch of any magic going on here, but who the fuck wants to write a whole new disposable type for just 1 key
   const models = response.data.data as any;
   const formattedModels = models.map((val: any) => {
@@ -77,11 +82,11 @@ async function createModel(
 ) {
   // basic input validation
   if (!selectedModel) {
-    console.error("No model found")
+    console.error("No model found");
     return createOpenAICompatible({
       name: "nothing-selected",
       baseURL: "fuck this shit",
-    })
+    });
   }
   if (!connectedProviders) {
     console.error("Connected providers is empty");
@@ -148,8 +153,8 @@ async function createModel(
       name: selectedModel.name,
       baseURL: selectedModel.providerInfo.api || "",
       apiKey: auth?.key || "",
-      includeUsage: true
-    })
+      includeUsage: true,
+    });
   }
 
   const model = createModel({ apiKey: auth?.key });

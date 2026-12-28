@@ -94,6 +94,7 @@ type Effort =
 type Preferences = {
   selectedModel?: Model,
   effort?: Effort,
+  autoCompactThreshold?: number,
   theme?: string,
   version?: {
     lastCheckVersion?: string

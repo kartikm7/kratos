@@ -7,6 +7,7 @@ import {
 } from "../state/atoms";
 import {
   DirectChatTransport,
+  pruneMessages,
   readUIMessageStream,
   stepCountIs,
   tool,
@@ -16,12 +17,17 @@ import {
   type UIMessage,
 } from "ai";
 import { SubAgentPrompt, SystemPrompts } from "../utils/prompts";
-import { DEFAULT_AGENT_STEP_COUNT } from "../utils/constants";
+import {
+  DEFAULT_AGENT_STEP_COUNT,
+  DEFAULT_COMPACT_WINDOW,
+} from "../utils/constants";
 import { getModeSpecificTools } from "../utils/tools/tools";
 import { useChat, type UseChatHelpers } from "@ai-sdk/react";
 import { useDb } from "./useDb";
 import { z } from "zod/v4";
 import { useMemo } from "react";
+import { estimatedContextWindow } from "../utils/models";
+import { useToast } from "./useToast";
 
 export type UseLLM = UseChatHelpers<UIMessage<any, never>>;
 
@@ -30,9 +36,12 @@ export const useLlm = (): UseLLM => {
   const chatMode = useAtomValue(chatModeAtom);
   const { appendToChat } = useDb();
   let tools = getModeSpecificTools(chatMode);
-  const { selectedModel, effort } = useAtomValue(preferencesAtom);
+  const { selectedModel, effort, autoCompactThreshold } =
+    useAtomValue(preferencesAtom);
   const subModel = selectedModel;
   const mcpTools = useAtomValue(mcpToolsAtom);
+  const compactAt = autoCompactThreshold || DEFAULT_COMPACT_WINDOW;
+  const { toast } = useToast();
 
   const subAgent = new ToolLoopAgent({
     model: llm(subModel?.id),
@@ -92,6 +101,24 @@ export const useLlm = (): UseLLM => {
               instructions: systemPrompt,
               tools: tools as ToolSet, // this shit is needed, but fuck it
               stopWhen: [stepCountIs(DEFAULT_AGENT_STEP_COUNT)], // TODO: Should have no limit mode, so that there aren't pauses
+              prepareStep: ({ messages }) => {
+                const contextWindow = estimatedContextWindow(
+                  JSON.stringify(messages),
+                );
+                if (contextWindow >= compactAt) {
+                  toast.info(
+                    `Compacting chat! (Currently at ${contextWindow} tokens)`,
+                  );
+                  return {
+                    messages: pruneMessages({
+                      messages,
+                      reasoning: "all",
+                      toolCalls: "before-last-message",
+                      emptyMessages: "remove",
+                    }),
+                  };
+                }
+              },
             }),
           })
         : {
@@ -100,7 +127,7 @@ export const useLlm = (): UseLLM => {
             },
             reconnectToStream: async () => null,
           },
-    [llm, chatMode, selectedModel, mcpTools],
+    [llm, chatMode, selectedModel, mcpTools, compactAt],
   );
   const res = useChat({
     transport,

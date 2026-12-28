@@ -16,6 +16,7 @@ import { useChatContext } from "../../hooks/useChatContext";
 import { SlashResume } from "../Slash/Resume/SlashResume";
 import { SlashRename } from "../Slash/Rename/SlashRename";
 import { SlashEffort } from "../Slash/Effort/SlashEffort";
+import { SlashAutoCompact } from "../Slash/AutoCompact/SlashAutoCompact";
 import { SlashTheme } from "../Slash/Theme/SlashTheme";
 import { HelpDialog } from "../Help/HelpDialog";
 import { useUpdate } from "../../hooks/useUpdate";
@@ -133,6 +134,9 @@ export const Input = ({
         break;
       case "/effort":
         SlashEffort(dialog);
+        break;
+      case "/auto-compact":
+        SlashAutoCompact(dialog);
         break;
       case "/theme":
         SlashTheme(dialog);

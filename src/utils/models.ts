@@ -160,6 +160,10 @@ async function createModel(
   return model;
 }
 
+function estimatedContextWindow(messages: string) {
+  return messages.length / 4;
+}
+
 export {
   getModels,
   cacheModels,
@@ -169,4 +173,5 @@ export {
   getLocalModels,
   formatLocalModelsAsOptions,
   createModel,
+  estimatedContextWindow,
 };

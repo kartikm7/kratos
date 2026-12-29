@@ -28,12 +28,11 @@ import { useDb } from "./useDb";
 import { z } from "zod/v4";
 import { useMemo } from "react";
 import { estimatedContextWindow } from "../utils/models";
-import { useToast } from "./useToast";
 
 export type UseLLM = UseChatHelpers<UIMessage<any, never>>;
 
 export const useLlm = (): UseLLM => {
-  const [llm, setLlm] = useAtom(llmAtom);
+  const [llm, _setLlm] = useAtom(llmAtom);
   const chatMode = useAtomValue(chatModeAtom);
   const { appendToChat } = useDb();
   let tools = getModeSpecificTools(chatMode);
@@ -42,7 +41,6 @@ export const useLlm = (): UseLLM => {
   const subModel = selectedModel;
   const mcpTools = useAtomValue(mcpToolsAtom);
   const compactAt = autoCompactThreshold || DEFAULT_COMPACT_WINDOW;
-  const { toast } = useToast();
   const setContextTokens = useSetAtom(contextTokensAtom);
 
   const subAgent = new ToolLoopAgent({
@@ -107,9 +105,7 @@ export const useLlm = (): UseLLM => {
                 );
                 setContextTokens(contextWindow); // keep the info bar in sync
                 if (contextWindow >= compactAt) {
-                  toast.info(
-                    `Compacting chat! (Currently at ${contextWindow} tokens)`,
-                  );
+                  console.log("Auto-compacting chat at", contextWindow);
                   return {
                     messages: pruneMessages({
                       messages,
@@ -139,3 +135,4 @@ export const useLlm = (): UseLLM => {
 
   return { ...res };
 };
+

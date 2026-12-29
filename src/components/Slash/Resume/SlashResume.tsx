@@ -5,8 +5,9 @@ import type { SelectOption } from "@opentui/core";
 import { useToast } from "../../../hooks/useToast";
 import { useDb } from "../../../hooks/useDb";
 import { useAtomValue, useSetAtom } from "jotai";
-import { chatIdAtom, themeAtom } from "../../../state/atoms";
+import { chatIdAtom, contextTokensAtom, themeAtom } from "../../../state/atoms";
 import { useChatContext } from "../../../hooks/useChatContext";
+import { estimatedContextWindow } from "../../../utils/models";
 
 // list based on connectedProviders
 const SlashResumeDialog = () => {
@@ -15,6 +16,7 @@ const SlashResumeDialog = () => {
   const { getAllChatsInCwd, getChat, filterChat } = useDb();
   const { setMessages } = useChatContext();
   const setChatId = useSetAtom(chatIdAtom);
+  const setContextTokens = useSetAtom(contextTokensAtom);
   const theme = useAtomValue(themeAtom);
 
   const allChats = getAllChatsInCwd();
@@ -37,7 +39,11 @@ const SlashResumeDialog = () => {
       const chatId = comboxboxValue.value.id;
       setChatId(chatId);
       let chat = chatId ? filterChat(getChat(Number(chatId))) : [];
-      if (chat.length > 0) setMessages(chat);
+      if (chat.length > 0) {
+        setMessages(chat);
+        // recompute the context count for the resumed chat, same heuristic as useLlm
+        setContextTokens(estimatedContextWindow(JSON.stringify(chat)));
+      }
       toast.success(`Resumed chat: ${comboxboxValue.name}`);
       dialog.closeAll();
     } catch (error) {

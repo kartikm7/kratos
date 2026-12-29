@@ -1,6 +1,7 @@
-import { useAtom, useAtomValue } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
   chatModeAtom,
+  contextTokensAtom,
   llmAtom,
   mcpToolsAtom,
   preferencesAtom,
@@ -42,6 +43,7 @@ export const useLlm = (): UseLLM => {
   const mcpTools = useAtomValue(mcpToolsAtom);
   const compactAt = autoCompactThreshold || DEFAULT_COMPACT_WINDOW;
   const { toast } = useToast();
+  const setContextTokens = useSetAtom(contextTokensAtom);
 
   const subAgent = new ToolLoopAgent({
     model: llm(subModel?.id),
@@ -56,9 +58,7 @@ export const useLlm = (): UseLLM => {
       phase: z
         .enum(["memories", "codebase", "build"])
         .describe("The current phase of execution"),
-      task: z
-        .string()
-        .describe("The specific task to complete within the phase"),
+      task: z.string().describe("The task to complete within the phase"),
       priorContext: z
         .string()
         .optional()
@@ -105,6 +105,7 @@ export const useLlm = (): UseLLM => {
                 const contextWindow = estimatedContextWindow(
                   JSON.stringify(messages),
                 );
+                setContextTokens(contextWindow); // keep the info bar in sync
                 if (contextWindow >= compactAt) {
                   toast.info(
                     `Compacting chat! (Currently at ${contextWindow} tokens)`,

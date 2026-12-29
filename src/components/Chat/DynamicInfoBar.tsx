@@ -1,7 +1,8 @@
 import type { BoxProps } from "@opentui/react";
 import { useAtomValue } from "jotai";
-import { chatModeAtom, preferencesAtom, themeAtom, updateStatusAtom } from "../../state/atoms";
+import { chatModeAtom, contextTokensAtom, preferencesAtom, themeAtom, updateStatusAtom } from "../../state/atoms";
 import { AccentText } from "../../ui/AccentText";
+import { DEFAULT_COMPACT_WINDOW, USAGE_WARN_THRESHOLD } from "../../utils/constants";
 import { capitalise } from "../../utils/string";
 
 interface DynamicInfoBarProps extends BoxProps {
@@ -12,10 +13,11 @@ export const DynamicInfoBar = ({
   loading = false,
   ...props
 }: DynamicInfoBarProps) => {
-  const { selectedModel, effort } = useAtomValue(preferencesAtom);
+  const { selectedModel, effort, autoCompactThreshold } = useAtomValue(preferencesAtom);
   const theme = useAtomValue(themeAtom);
   const chatMode = useAtomValue(chatModeAtom);
   const updateStatus = useAtomValue(updateStatusAtom);
+  const contextTokens = useAtomValue(contextTokensAtom);
   const modeColor = (() => {
     switch (chatMode) {
       case "build":
@@ -39,6 +41,25 @@ export const DynamicInfoBar = ({
     xhigh: "✧",
     max: "✦",
   };
+
+  // percent of the context window used, falls back to the compact window if the model has no limit metadata
+  const contextWindow = selectedModel?.limit?.context || autoCompactThreshold || DEFAULT_COMPACT_WINDOW;
+  const usagePercent =
+    contextTokens !== undefined
+      ? Math.round((contextTokens / contextWindow) * 100)
+      : null;
+  const usageIndicator =
+    usagePercent !== null
+      ? `${usagePercent}% (${
+          contextTokens >= 1000
+            ? `${(contextTokens / 1000).toFixed(1)}k`
+            : Math.round(contextTokens)
+        } tokens)`
+      : null;
+  const usageColor =
+    usagePercent !== null && usagePercent >= USAGE_WARN_THRESHOLD
+      ? theme.dark.palette.error
+      : theme.dark.palette.accent;
 
   return (
     <box
@@ -67,11 +88,18 @@ export const DynamicInfoBar = ({
         )}
       </box>
       <box alignItems="center" flexDirection="row">
-        { }
         <text fg="grey">f1 help</text>
         <AccentText opacity={selectedModel ? 1 : 0.5}>
-          {selectedModel?.id ? ` · ${selectedModel?.id} ${!!effort ? `· ${effortIndicator[effort]} ${effort}` : ""}` : " · No model selected (Run /connect, then /model)"}
+          {selectedModel?.id ? ` · ${selectedModel?.id}` : " · No model selected (Run /connect, then /model)"}
         </AccentText>
+        {usageIndicator !== null && (
+          <text fg={usageColor}> · {usageIndicator}</text>
+        )}
+        {!!effort && (
+          <AccentText opacity={selectedModel ? 1 : 0.5}>
+            {` · ${effortIndicator[effort]} ${effort}`}
+          </AccentText>
+        )}
       </box>
     </box>
   );

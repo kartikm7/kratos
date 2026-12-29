@@ -8,7 +8,7 @@ import { SlashMcp } from "../Slash/Mcp/SlashMcp";
 import { useDialog, useDialogState } from "@opentui-ui/dialog/react";
 import { SlashModel } from "../Slash/Model/SlashModel";
 import { useAtomValue, useSetAtom } from "jotai";
-import { chatIdAtom, themeAtom } from "../../state/atoms";
+import { chatIdAtom, contextTokensAtom, themeAtom } from "../../state/atoms";
 import { Select } from "../../ui/Select";
 import { DimensionsContext } from "../../context/context";
 import { useRefreshModelsJson } from "../../hooks/useRefreshModelsJson";
@@ -43,6 +43,7 @@ export const Input = ({
   const ref = useRef<TextareaRenderable>(null);
   const theme = useAtomValue(themeAtom);
   const setChatId = useSetAtom(chatIdAtom);
+  const setContextTokens = useSetAtom(contextTokensAtom);
   const { setMessages } = useChatContext();
   const { fetchAndSetModelsList } = useRefreshModelsJson();
   const { checkUpdate, update } = useUpdate()
@@ -128,6 +129,7 @@ export const Input = ({
         // I hate this, the handling is so all over the place. But for now we good.
         setChatId(undefined);
         setMessages(() => []);
+        setContextTokens(0); // reset so the info bar does not show a stale count
         break;
       case "/rename":
         SlashRename(dialog);

@@ -37,3 +37,5 @@ export const updateStatusAtom = atom<UpdateStatus>("idle");
 // current chat id
 export const chatIdAtom = atom<number | undefined>();
 export const mcpToolsAtom = atom<ToolSet>({});
+// estimated context usage in tokens (updated on every step in useLlm)
+export const contextTokensAtom = atom<number | undefined>();
